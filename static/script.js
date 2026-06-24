@@ -1,13 +1,17 @@
 // script.js
 /**
  * ShieldVal Web - Reactive Front-End Controller
- * Manages real-time AJAX analysis, password generation, clipboard interactions, and UI animations.
+ * Clean separation of concern:
+ * - Real-time analysis and "Check Strength" button exclusively query the /check API to perform evaluations.
+ * - "Generate Password" button exclusively queries the /generate API to create/enhance passwords.
+ * - Under no circumstances does the analysis or generation flow overwrite the user's entered password.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
     // UI Elements
     const passwordInput = document.getElementById("password-input");
     const togglePasswordBtn = document.getElementById("toggle-password-btn");
+    const checkStrengthBtn = document.getElementById("check-strength-btn");
     
     const strengthBadge = document.getElementById("strength-badge");
     const scoreText = document.getElementById("score-text");
@@ -32,7 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const generatedPassword = document.getElementById("generated-password");
     const copyBtn = document.getElementById("copy-btn");
 
-    // 1. Real-Time Password Visibility Toggle
+    // 1. Password Visibility Toggle
     togglePasswordBtn.addEventListener("click", () => {
         if (passwordInput.type === "password") {
             passwordInput.type = "text";
@@ -43,7 +47,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // 2. Real-Time Local Checklist Validation
+    // 2. Real-Time Local Checklist Validation (Non-destructive)
     const evaluateLocalChecklist = (password) => {
         // Rule: Length (8+ characters)
         const hasLength = password.length >= 8;
@@ -79,7 +83,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
-    // 3. AJAX Server Analysis (/check Endpoint)
+    // 3. AJAX Server Analysis (/check Endpoint - Analysis ONLY)
     const performServerAnalysis = async (password) => {
         if (!password) {
             resetDiagnostics();
@@ -97,6 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (response.ok) {
                 const data = await response.json();
+                // Update UI diagnostics without touching the passwordInput value
                 updateDiagnostics(data.score, data.strength, data.suggestions);
             }
         } catch (error) {
@@ -105,15 +110,12 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const updateDiagnostics = (score, strength, suggestions) => {
-        // Update score text & progress bar
         scoreText.textContent = `${score} / 10`;
         scoreBarFill.style.width = `${score * 10}%`;
         
-        // Remove old rating classes
         strengthBadge.className = "badge";
         scoreBarFill.className = "score-bar-fill";
         
-        // Apply color-coded ratings
         if (strength === "STRONG") {
             strengthBadge.classList.add("badge-strong");
             strengthBadge.textContent = "STRONG";
@@ -128,7 +130,6 @@ document.addEventListener("DOMContentLoaded", () => {
             scoreBarFill.classList.add("fill-weak");
         }
 
-        // Render warnings list
         if (suggestions && suggestions.length > 0 && suggestions[0] !== "") {
             suggestionsList.innerHTML = "";
             suggestions.forEach(tip => {
@@ -150,7 +151,6 @@ document.addEventListener("DOMContentLoaded", () => {
         scoreBarFill.className = "score-bar-fill fill-weak";
         suggestionsPanel.classList.add("hidden");
         
-        // Reset checklist elements
         const rules = [ruleLength, ruleUpper, ruleLower, ruleNumber, ruleSpecial];
         rules.forEach(rule => {
             rule.className = "check-item item-error";
@@ -158,19 +158,22 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     };
 
-    // Debounce listener to prevent spamming the backend
+    // Keystroke listener for fluid, reactive updates (No input alteration)
     let timeoutId;
     passwordInput.addEventListener("input", (e) => {
         const password = e.target.value;
-        
-        // 1. Immediately update checklist indicators locally
         evaluateLocalChecklist(password);
         
-        // 2. Debounce backend request by 150ms for smooth performance
         clearTimeout(timeoutId);
         timeoutId = setTimeout(() => {
             performServerAnalysis(password);
         }, 150);
+    });
+
+    // Manual "Check Strength" button listener (Calls /check)
+    checkStrengthBtn.addEventListener("click", () => {
+        const password = passwordInput.value;
+        performServerAnalysis(password);
     });
 
     // 4. Slider Value Sync
@@ -178,13 +181,26 @@ document.addEventListener("DOMContentLoaded", () => {
         lengthVal.textContent = e.target.value;
     });
 
-    // 5. AJAX Password Generator (/generate Endpoint)
+    // 5. AJAX Password Generator (/generate Endpoint - Generates or Enhances)
     generateBtn.addEventListener("click", async () => {
         const length = lengthSlider.value;
+        const currentPassword = passwordInput.value; // Read current input to see if we should enhance it
+        
         try {
-            const response = await fetch(`/generate?length=${length}`);
+            const response = await fetch("/generate", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    password: currentPassword,
+                    length: parseInt(length)
+                })
+            });
+            
             if (response.ok) {
                 const data = await response.json();
+                // Output to the separate generated box, keeping the input password completely unchanged
                 generatedPassword.textContent = data.password;
                 generatedBox.classList.remove("hidden");
             }

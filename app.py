@@ -1,10 +1,11 @@
 # app.py
 """
 ShieldVal Web - Flask Backend Server
+Clean separation of concern: /check for analysis, /generate for generation/enhancement.
 """
 from flask import Flask, render_template, request, jsonify
 from analyzer import analyze_password
-from password_generator import generate_strong_password
+from password_generator import enhance_password, generate_new_password
 
 app = Flask(__name__)
 
@@ -15,7 +16,10 @@ def index():
 
 @app.route("/check", methods=["POST"])
 def check():
-    # API Endpoint: Receives password and returns strength diagnostics
+    """
+    API Endpoint: Only analyzes the password.
+    Does NOT change, generate, or replace the password.
+    """
     data = request.get_json() or {}
     password = data.get("password", "")
     
@@ -34,11 +38,18 @@ def check():
         "suggestions": suggestions
     }), 200
 
-@app.route("/generate", methods=["GET"])
+@app.route("/generate", methods=["POST"])
 def generate():
-    # API Endpoint: Generates a cryptographically secure random password
+    """
+    API Endpoint: Only generates or enhances a password.
+    - If a password is provided, it enhances it.
+    - If no password is provided, it generates a brand new secure one.
+    """
+    data = request.get_json() or {}
+    password = data.get("password", "").strip()
+    
     try:
-        length = int(request.args.get("length", 14))
+        length = int(data.get("length", 14))
     except ValueError:
         length = 14
         
@@ -48,9 +59,15 @@ def generate():
     elif length > 32:
         length = 32
         
-    password = generate_strong_password(length)
+    if password:
+        # Smart Enhancer: improve the entered password
+        result = enhance_password(password)
+    else:
+        # Generate a brand new secure password
+        result = generate_new_password(length)
+        
     return jsonify({
-        "password": password
+        "password": result
     }), 200
 
 if __name__ == "__main__":
