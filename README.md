@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="logo.png" alt="ShieldVal Web Logo" width="500">
+</p>
+
 # ShieldVal Web: SaaS Password Strength Analyzer
 
 ![Uploading image.png…]()
