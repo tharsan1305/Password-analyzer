@@ -2,6 +2,10 @@ import random
 import string
 
 def enhance_password(password):
+    """
+    Smart Enhancer: improves the user's entered password by ensuring it has
+    uppercase, lowercase, numbers, special characters, and a secure length.
+    """
     enhanced = password
 
     # Ensure uppercase exists
@@ -31,3 +35,30 @@ def enhance_password(password):
     enhanced = ''.join(enhanced_list)
 
     return enhanced
+
+def generate_new_password(length=14):
+    """
+    Generates a brand new, highly random password of the specified length.
+    """
+    if length < 8:
+        length = 8
+        
+    uppercase_pool = string.ascii_uppercase
+    lowercase_pool = string.ascii_lowercase
+    digit_pool = string.digits
+    special_pool = "!@#$%^&*"
+    
+    # Guarantee at least one character from each set
+    password_list = [
+        random.choice(uppercase_pool),
+        random.choice(lowercase_pool),
+        random.choice(digit_pool),
+        random.choice(special_pool)
+    ]
+    
+    all_chars = uppercase_pool + lowercase_pool + digit_pool + special_pool
+    while len(password_list) < length:
+        password_list.append(random.choice(all_chars))
+        
+    random.shuffle(password_list)
+    return "".join(password_list)
