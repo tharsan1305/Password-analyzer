@@ -27,8 +27,13 @@
                     <input type="password" id="password-input" placeholder="Enter password to evaluate..." autocomplete="off">
                     <button id="toggle-password-btn" class="icon-btn" title="Toggle Password Visibility">Show</button>
                 </div>
-                <!-- Check Strength Action Button -->
+                
+                <!-- Vault Alert Box (Hidden by default) -->
+                <div id="vault-alert" class="vault-alert hidden"></div>
+
+                <!-- Action Buttons -->
                 <button id="check-strength-btn" class="btn btn-primary" style="width: 100%; margin-top: 12px; font-family: 'Orbitron', sans-serif;">Check Strength</button>
+                <button id="save-vault-btn" class="btn btn-secondary" style="width: 100%; margin-top: 8px; font-family: 'Orbitron', sans-serif; border: 1px solid rgba(59, 130, 246, 0.3);">Save Hash to Vault</button>
             </section>
 
             <!-- Section 2: Real-time Diagnostics -->

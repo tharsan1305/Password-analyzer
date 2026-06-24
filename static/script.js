@@ -1,10 +1,8 @@
 // script.js
 /**
  * ShieldVal Web - Reactive Front-End Controller
- * Clean separation of concern:
- * - Real-time analysis and "Check Strength" button exclusively query the /check API to perform evaluations.
- * - "Generate Password" button exclusively queries the /generate API to create/enhance passwords.
- * - Under no circumstances does the analysis or generation flow overwrite the user's entered password.
+ * Manages real-time AJAX analysis, password generation, SQLite vaulting,
+ * clipboard interactions, and UI animations.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -12,6 +10,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const passwordInput = document.getElementById("password-input");
     const togglePasswordBtn = document.getElementById("toggle-password-btn");
     const checkStrengthBtn = document.getElementById("check-strength-btn");
+    const saveVaultBtn = document.getElementById("save-vault-btn");
+    const vaultAlert = document.getElementById("vault-alert");
     
     const strengthBadge = document.getElementById("strength-badge");
     const scoreText = document.getElementById("score-text");
@@ -49,23 +49,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 2. Real-Time Local Checklist Validation (Non-destructive)
     const evaluateLocalChecklist = (password) => {
-        // Rule: Length (8+ characters)
         const hasLength = password.length >= 8;
         updateRuleStatus(ruleLength, hasLength);
         
-        // Rule: Uppercase
         const hasUpper = /[A-Z]/.test(password);
         updateRuleStatus(ruleUpper, hasUpper);
         
-        // Rule: Lowercase
         const hasLower = /[a-z]/.test(password);
         updateRuleStatus(ruleLower, hasLower);
         
-        // Rule: Numbers
         const hasNumber = /[0-9]/.test(password);
         updateRuleStatus(ruleNumber, hasNumber);
         
-        // Rule: Special characters
         const specialChars = /[!@#$%^&*()_+\-=\[\]{}|;:',.<>?/`~]/;
         const hasSpecial = specialChars.test(password);
         updateRuleStatus(ruleSpecial, hasSpecial);
@@ -101,7 +96,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (response.ok) {
                 const data = await response.json();
-                // Update UI diagnostics without touching the passwordInput value
                 updateDiagnostics(data.score, data.strength, data.suggestions);
             }
         } catch (error) {
@@ -164,6 +158,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const password = e.target.value;
         evaluateLocalChecklist(password);
         
+        // Clear any old vault alerts as the user changes their input
+        hideVaultAlert();
+        
         clearTimeout(timeoutId);
         timeoutId = setTimeout(() => {
             performServerAnalysis(password);
@@ -176,15 +173,69 @@ document.addEventListener("DOMContentLoaded", () => {
         performServerAnalysis(password);
     });
 
-    // 4. Slider Value Sync
+    // 4. SQLite Vault Storage Listener (Calls /save)
+    let alertTimeout;
+    saveVaultBtn.addEventListener("click", async () => {
+        const password = passwordInput.value;
+        
+        if (!password) {
+            showVaultAlert("Security Alert: Please enter a password to save!", "error");
+            return;
+        }
+        
+        try {
+            const response = await fetch("/save", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ password })
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                showVaultAlert(data.message, data.status);
+            } else {
+                showVaultAlert("SYSTEM ERROR: Failed to save password.", "error");
+            }
+        } catch (error) {
+            console.error("Vault server connection error:", error);
+            showVaultAlert("NETWORK ERROR: Could not connect to vault database.", "error");
+        }
+    });
+
+    const showVaultAlert = (message, status) => {
+        vaultAlert.textContent = message;
+        vaultAlert.className = "vault-alert"; // Reset classes
+        
+        if (status === "success") {
+            vaultAlert.classList.add("alert-success");
+        } else {
+            vaultAlert.classList.add("alert-error");
+        }
+        
+        vaultAlert.classList.remove("hidden");
+        
+        // Auto-fade alert after 4 seconds
+        clearTimeout(alertTimeout);
+        alertTimeout = setTimeout(() => {
+            hideVaultAlert();
+        }, 4000);
+    };
+
+    const hideVaultAlert = () => {
+        vaultAlert.classList.add("hidden");
+    };
+
+    // 5. Slider Value Sync
     lengthSlider.addEventListener("input", (e) => {
         lengthVal.textContent = e.target.value;
     });
 
-    // 5. AJAX Password Generator (/generate Endpoint - Generates or Enhances)
+    // 6. AJAX Password Generator (/generate Endpoint - Generates or Enhances)
     generateBtn.addEventListener("click", async () => {
         const length = lengthSlider.value;
-        const currentPassword = passwordInput.value; // Read current input to see if we should enhance it
+        const currentPassword = passwordInput.value; 
         
         try {
             const response = await fetch("/generate", {
@@ -200,7 +251,6 @@ document.addEventListener("DOMContentLoaded", () => {
             
             if (response.ok) {
                 const data = await response.json();
-                // Output to the separate generated box, keeping the input password completely unchanged
                 generatedPassword.textContent = data.password;
                 generatedBox.classList.remove("hidden");
             }
@@ -209,7 +259,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // 6. Copy to Clipboard Utility
+    // 7. Copy to Clipboard Utility
     copyBtn.addEventListener("click", () => {
         const passwordText = generatedPassword.textContent;
         navigator.clipboard.writeText(passwordText).then(() => {
