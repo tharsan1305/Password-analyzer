@@ -77,5 +77,158 @@ A dictionary attack is a technique where an attacker systematically tests thousa
 *   *Key Lesson*: Passwords should never be encrypted; they must always be hashed. When a user logs in, the system hashes the input and compares it to the saved hash.
 
 ### 4. PRNG vs. CSPRNG (Secure Randomness)
-*   **PRNG (Pseudo-Random Number Generator)**: Standard libraries (like Python's `random`) use mathematical formulas that are fast but predictable if the starting "seed" is discovered. They are insecure for cryptography.
 *   **CSPRNG (Cryptographically Secure Pseudo-Random Number Generator)**: Our generator uses Python's `secrets` module, which draws entropy from system-level hardware interrupts. This makes the generated passwords mathematically unpredictable and secure against cryptographic attack.
+
+---
+
+## 🧠 PASSWORD STRENGTH ANALYZER – INTERVIEW QUESTIONS & ANSWERS
+
+<details>
+<summary><b>Click here to view Interview Questions (Cybersecurity + Flask Project)</b></summary>
+
+---
+
+### 🟢 BASIC QUESTIONS
+
+### ❓ 1. What is your project about?
+**Answer:**  
+My project is a Password Strength Analyzer Web Application built using Flask. It evaluates user-entered passwords based on security rules like length, complexity, and patterns, and provides strength rating and suggestions. It also includes a password enhancement/generation feature and a secure database vault.
+
+---
+
+### ❓ 2. What technologies did you use?
+**Answer:**  
+Python (backend logic)  
+Flask (web framework)  
+HTML, CSS, JavaScript (frontend)  
+SQLite (database vault)  
+Hashlib (for SHA-256 cryptographic hashing)
+
+---
+
+### ❓ 3. What is the purpose of this project?
+**Answer:**  
+The purpose is to improve password security awareness and demonstrate how real systems evaluate password strength using cybersecurity rules, secure storage, and reuse audits.
+
+---
+
+### ❓ 4. What are the main features?
+**Answer:**  
+- Password strength checker  
+- Score system (0–10)  
+- Security checklist validation  
+- Password suggestions  
+- Password generator/enhancer  
+- Web-based UI with Flask  
+- SQLite database vault to check reuse of old passwords (SHA-256 secure hash)
+
+---
+
+### 🟡 INTERMEDIATE QUESTIONS
+
+### ❓ 5. How does password strength calculation work?
+**Answer:**  
+The system checks:
+- Length of password  
+- Uppercase letters  
+- Lowercase letters  
+- Numbers  
+- Special characters  
+- Common password list (dictionary attack prevention)  
+- Repeated patterns  
+
+Each condition adds or reduces a score used to classify strength as Weak, Medium, or Strong.
+
+---
+
+### ❓ 6. Why did you use Flask?
+**Answer:**  
+Flask is lightweight, modular, and easy to use for building APIs. It connects our frontend interface with backend logic using routes like `/check`, `/generate`, and `/save`.
+
+---
+
+### ❓ 7. What is the role of regex in your project?
+**Answer:**  
+Regex is used to detect patterns like numbers, uppercase/lowercase letters, and repeated characters to validate password complexity.
+
+---
+
+### ❓ 8. How does frontend communicate with backend?
+**Answer:**  
+The frontend uses JavaScript fetch/AJAX to send data to Flask APIs and receives JSON responses without page reload.
+
+---
+
+### 🔴 ADVANCED QUESTIONS
+
+### ❓ 9. What security concept does this project demonstrate?
+**Answer:**  
+- Password entropy  
+- Secure password policy enforcement  
+- Dictionary attack prevention  
+- Input validation  
+- Secure cryptographic hashing (SHA-256)  
+- Database storage and password reuse audits  
+
+---
+
+### ❓ 10. What problem did you fix in your system?
+**Answer:**  
+Initially, password generation was triggered during analysis. I fixed it by separating routes:  
+- `/check` → analysis  
+- `/generate` → password creation/enhancement  
+- `/save` → secure storage in SQLite database  
+
+---
+
+### ❓ 11. What is password entropy?
+**Answer:**  
+Password entropy measures randomness. Higher entropy = stronger password.
+
+---
+
+### ❓ 12. How do real systems store passwords?
+**Answer:**  
+They store hashed and salted values (not plain text passwords). Our project simulates this by hashing credentials with SHA-256 before saving to the SQLite vault.
+
+---
+
+### ❓ 13. Difference between hashing and encryption?
+**Answer:**  
+Hashing: one-way (cannot be reversed)  
+Encryption: two-way (can be decrypted with key)
+
+---
+
+### ❓ 14. How does your generator improve security?
+**Answer:**  
+It ensures:
+- Uppercase + lowercase  
+- Numbers + symbols  
+- Randomization  
+- Minimum length enforcement  
+
+---
+
+### ❓ 15. Future improvements?
+**Answer:**  
+- Breach check (HaveIBeenPwned API)  
+- Real-time strength meter  
+- Brute-force time estimation  
+- Cloud deployment  
+
+---
+
+### 🚀 ONE-LINE PROJECT EXPLANATION
+
+“It is a Flask-based cybersecurity tool that analyzes password strength, prevents password reuse via SQLite, and helps users create secure passwords using real-world security rules.”
+
+---
+
+### ⭐ BONUS POINT (INTERVIEW IMPRESSIVE LINE)
+
+“I also identified and fixed a bug where password generation was incorrectly triggered during analysis, improved architecture by separating APIs, and integrated a secure SQLite vault utilizing SHA-256 hashes to prevent password reuse.”
+
+---
+
+</details>
