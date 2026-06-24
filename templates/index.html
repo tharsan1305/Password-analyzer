@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShieldVal // Cybersecurity Password Analyzer</title>
+    <!-- Google Fonts for professional cybersecurity feel -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header">
+            <h1 class="logo">SHIELD//VAL</h1>
+            <p class="subtitle">Cybersecurity Password Strength Analyzer</p>
+        </header>
+
+        <!-- Main Glassmorphic Dashboard Card -->
+        <main class="dashboard-card">
+            
+            <!-- Section 1: Password Input -->
+            <section class="input-section">
+                <label for="password-input" class="section-title">Analyze Credentials</label>
+                <div class="input-wrapper">
+                    <input type="password" id="password-input" placeholder="Enter password to evaluate in real-time..." autocomplete="off">
+                    <button id="toggle-password-btn" class="icon-btn" title="Toggle Password Visibility">Show</button>
+                </div>
+            </section>
+
+            <!-- Section 2: Real-time Diagnostics -->
+            <section class="diagnostics-section">
+                <div class="diagnostic-row">
+                    <span class="diagnostic-label">Rating:</span>
+                    <span id="strength-badge" class="badge badge-weak">WEAK</span>
+                </div>
+                <div class="diagnostic-row">
+                    <span class="diagnostic-label">Score:</span>
+                    <span id="score-text" class="diagnostic-value">0 / 10</span>
+                </div>
+                
+                <!-- Dynamic Score Bar -->
+                <div class="score-bar-bg">
+                    <div id="score-bar-fill" class="score-bar-fill fill-weak" style="width: 0%;"></div>
+                </div>
+            </section>
+
+            <!-- Section 3: Recommendations Checklist -->
+            <section class="checklist-section">
+                <h3 class="subsection-title">Security Checklist</h3>
+                <ul class="checklist">
+                    <li id="rule-length" class="check-item item-error"><span class="icon">✗</span> Minimum 8 characters (12+ ideal)</li>
+                    <li id="rule-upper" class="check-item item-error"><span class="icon">✗</span> Contain uppercase letters (A-Z)</li>
+                    <li id="rule-lower" class="check-item item-error"><span class="icon">✗</span> Contain lowercase letters (a-z)</li>
+                    <li id="rule-number" class="check-item item-error"><span class="icon">✗</span> Contain numbers (0-9)</li>
+                    <li id="rule-special" class="check-item item-error"><span class="icon">✗</span> Contain special symbols</li>
+                </ul>
+            </section>
+
+            <!-- Section 4: AI Security Suggestions Panel -->
+            <section id="suggestions-panel" class="suggestions-panel hidden">
+                <h3 class="subsection-title text-warning">Vulnerability Warnings</h3>
+                <div id="suggestions-list" class="suggestions-list">
+                    <!-- Dynamic suggestions go here -->
+                </div>
+            </section>
+
+            <!-- Section 5: Password Generator (SaaS Card Feel) -->
+            <section class="generator-section">
+                <h3 class="subsection-title">Secure Generator</h3>
+                <p class="generator-desc">Generate an unpredictable, cryptographically secure password.</p>
+                
+                <div class="generator-controls">
+                    <div class="length-control">
+                        <label for="length-slider">Length: <span id="length-val">14</span></label>
+                        <input type="range" id="length-slider" min="8" max="32" value="14">
+                    </div>
+                    <button id="generate-btn" class="btn btn-primary">Generate Password</button>
+                </div>
+
+                <!-- Generated Password Highlight Box -->
+                <div id="generated-box" class="generated-box hidden">
+                    <code id="generated-password">Password@123#</code>
+                    <button id="copy-btn" class="btn btn-secondary">Copy</button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer Section -->
+        <footer class="footer">
+            <p class="credits">Built by <strong>Tharsan S</strong></p>
+            <div class="footer-links">
+                <a href="https://stharsan.onrender.com" target="_blank" rel="noopener noreferrer" class="footer-link">Portfolio</a>
+                <span class="bullet">•</span>
+                <a href="https://www.linkedin.com/in/tharsan1305" target="_blank" rel="noopener noreferrer" class="footer-link">LinkedIn</a>
+            </div>
+            <p class="footer-note">Follow for more updates.</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

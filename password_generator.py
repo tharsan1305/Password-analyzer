@@ -1,43 +1,43 @@
 # password_generator.py
 """
-Secure Password Generator Module
-Generates cryptographically secure random passwords based on custom length inputs.
+ShieldVal Web - Secure Password Generator
+Generates randomized passwords of custom length using random and string modules.
 """
-import secrets
+import random
+import string
 
 def generate_strong_password(length=14):
     """
-    Generates a highly secure, random password of a given length.
-    Guarantees at least one character from each major character set is present.
+    Generates a secure random password of specified length.
+    Guarantees the presence of at least one character from each set.
     """
-    # Safeguard minimum length
     if length < 8:
         length = 8
         
-    # Character pools
-    uppercase_chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-    lowercase_chars = "abcdefghijklmnopqrstuvwxyz"
-    number_chars = "0123456789"
-    special_chars = "!@#$%^&*()_+-=[]{}|;:',.<>?/"
+    # Define pools using string module
+    uppercase_pool = string.ascii_uppercase
+    lowercase_pool = string.ascii_lowercase
+    digit_pool = string.digits
+    # A clean subset of special characters to prevent HTML/shell breaking characters
+    special_pool = "!@#$%^&*()_+-=[]{}|;:,.<>?/"
     
-    # 1. Guarantee at least one character from each pool is selected
-    password_parts = [
-        secrets.choice(uppercase_chars),
-        secrets.choice(lowercase_chars),
-        secrets.choice(number_chars),
-        secrets.choice(special_chars)
+    # 1. Guarantee at least one character from each required set is included
+    password_list = [
+        random.choice(uppercase_pool),
+        random.choice(lowercase_pool),
+        random.choice(digit_pool),
+        random.choice(special_pool)
     ]
     
-    # 2. Fill the remaining length with random choices from the combined pool
-    all_chars = uppercase_chars + lowercase_chars + number_chars + special_chars
-    remaining_length = length - len(password_parts)
+    # 2. Fill the remainder of the password length with random selections from the combined pool
+    all_chars = uppercase_pool + lowercase_pool + digit_pool + special_pool
+    remaining_length = length - len(password_list)
     
     for _ in range(remaining_length):
-        password_parts.append(secrets.choice(all_chars))
+        password_list.append(random.choice(all_chars))
         
-    # 3. Shuffle the parts using secrets.SystemRandom() to prevent predictable positions
-    secure_shuffler = secrets.SystemRandom()
-    secure_shuffler.shuffle(password_parts)
+    # 3. Shuffle the list to make the position of the guaranteed characters unpredictable
+    random.shuffle(password_list)
     
     # Join into final string
-    return "".join(password_parts)
+    return "".join(password_list)

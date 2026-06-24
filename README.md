@@ -1,43 +1,64 @@
-# ShieldVal: Password Strength Analyzer & Generator
-### 🛡️ Cybersecurity College Mini-Project Submission
+# ShieldVal Web: SaaS Password Strength Analyzer
+### 🛡️ Cybersecurity College Project & Portfolio Showcase
 
-ShieldVal is a command-line interface (CLI) password security utility developed in Python. It evaluates password strength using strict, multi-criteria structural analysis, filters inputs against a local common password blacklist, and generates cryptographically secure random credentials.
-
-This project is self-contained, uses only Python's standard library, and is designed to demonstrate key programming, database, and cryptographic principles during an academic viva.
+ShieldVal Web is a responsive, dark-themed, SaaS-style web application built using **Python Flask**, **HTML5**, **CSS3**, and **Vanilla JavaScript**. It performs real-time password strength diagnostics, audits passwords against a blacklisted dictionary file, evaluates structural complexities, and generates high-entropy random credentials.
 
 ---
 
 ## 📁 Project Structure
-- `main.py`: The primary orchestrator running the interactive command-line interface.
-- `analyzer.py`: Holds the structural analysis logic, verifying length, casing, digits, symbols, repeating patterns, and dictionary blacklisting.
-- `password_generator.py`: Utilizes high-security randomness to generate custom-length credentials.
-- `common_passwords.txt`: A local blacklist database containing 24 highly vulnerable passwords.
+```text
+Password_Strength_Analyzer_Web/
+│
+├── app.py                   # Flask server coordinating API routes and template loaders
+├── analyzer.py              # Advanced structural scoring algorithm (scales 0 to 10)
+├── password_generator.py    # Random character generator using random and string modules
+├── templates/
+│     └── index.html         # Centered, glassmorphic layout structure
+├── static/
+│     ├── style.css          # Cyberpunk dark theme styles
+│     └── script.js          # Handles debounced AJAX requests and reactive DOM updates
+├── common_passwords.txt     # Local blacklist containing common weak passwords
+├── requirements.txt         # Package dependencies
+└── README.md                # Comprehensive documentation & cryptography outcomes
+```
 
 ---
 
-## 🚀 How to Run the Project
-Ensure you have Python installed on your local machine. Because this project uses **standard library modules only**, there are no external dependencies to install.
+## 💻 Tech Stack
+- **Backend**: Python 3.x, Flask
+- **Frontend**: Vanilla HTML5, CSS3 (Custom Variables, Flexbox, Transitions), Vanilla JavaScript (AJAX Fetch API)
+- **Design Aesthetic**: Premium Glassmorphic Cyberpunk Theme
 
-1. Open your terminal or command prompt inside this directory.
-2. Launch the tool using:
+---
+
+## 🚀 How to Run the Application
+1. Install the required dependencies:
    ```bash
-   python main.py
+   pip install -r requirements.txt
    ```
-3. Use the interactive menu to analyze a password or generate a secure suggestion.
+2. Launch the Flask backend:
+   ```bash
+   python app.py
+   ```
+3. Open your browser and navigate to:
+   ```text
+   http://127.0.0.1:5000/
+   ```
 
 ---
 
 ## 🛠️ Features
-- **Structural Analysis Engine**: Assesses password length, uppercase letters, lowercase letters, numbers, and special symbols.
-- **Dictionary Attack Safeguard**: Flags passwords immediately if they appear in a local list of common weak passwords.
-- **Insecure Pattern Detection**: Decrements the security score if consecutive repeating characters are found.
-- **Cryptographically Secure Generator**: Generates unpredictable credentials using high-entropy entropy pools.
+- **Real-Time AJAX Audit**: Detects keystrokes, debounces input by 150ms, and queries `/check` asynchronously via JSON POST requests.
+- **Dynamic Score Progress Bar**: Renders a glowing progress bar that shifts colors (**Red** $\rightarrow$ **Orange** $\rightarrow$ **Green**) and widths smoothly based on scores.
+- **Dynamic Local Checklist**: Standard rules (length, uppercase, lowercase, numbers, symbols) light up green with a **✓** or red with an **✗** instantly as you type.
+- **Blacklist Dictionary Safeguard**: Cross-references passwords against `common_passwords.txt` on the server, immediately flagging compromises.
+- **Secure Password Generator**: Instantly fetches a highly random password of custom length (8 to 32 characters) from the `/generate` endpoint.
+- **One-Click Clipboard Copier**: Captures generated credentials to the system clipboard and displays a satisfying green "Copied!" notification.
+- **Responsive Mobile Layout**: Fully optimized for mobile and desktop screens.
 
 ---
 
 ## 🎓 Learning Outcomes & Cryptography Concepts
-
-This project demonstrates several core concepts in cybersecurity and applied cryptography:
 
 ### 1. Information Entropy (Password Space Complexity)
 Entropy measures the unpredictability of a password in bits. The mathematical formula is:
