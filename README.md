@@ -1,4 +1,7 @@
 # ShieldVal Web: SaaS Password Strength Analyzer
+
+![Uploading image.png…]()
+
 ### 🛡️ Cybersecurity College Project & Portfolio Showcase
 
 ShieldVal Web is a responsive, dark-themed, SaaS-style web application built using **Python Flask**, **HTML5**, **CSS3**, and **Vanilla JavaScript**. It performs real-time password strength diagnostics, audits passwords against a blacklisted dictionary file, evaluates structural complexities, and generates high-entropy random credentials.
