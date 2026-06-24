@@ -1,37 +1,60 @@
-# Password Strength Analyzer
-### Cybersecurity Internship Project
+# ShieldVal: Password Strength Analyzer & Generator
+### 🛡️ Cybersecurity College Mini-Project Submission
 
-This is a Password Strength Analyzer application built using **Python** and **Tkinter**. It helps users evaluate how secure their passwords are, displays entropy calculations, provides a leetspeak-hardened suggestion, and securely hashes passwords into a local SQLite database to prevent reuse.
+ShieldVal is a command-line interface (CLI) password security utility developed in Python. It evaluates password strength using strict, multi-criteria structural analysis, filters inputs against a local common password blacklist, and generates cryptographically secure random credentials.
 
----
-
-## Features
-- **Multi-criteria Password Checks**: Evaluates password length, uppercase letters, lowercase letters, numbers, special symbols, repeated characters, sequential characters, and checks against a common password dictionary.
-- **Strength Meter**: Maps the password score to visual strength levels (Very Weak, Weak, Medium, Strong, Very Strong).
-- **Shannon Entropy Calculation**: Computes mathematical uncertainty in bits using the length and character set pool size.
-- **AI Suggestion System**: Creates a secure, hardened suggestion of weak passwords using leetspeak replacements and padding.
-- **SQLite Database Vault**: Hashes passwords using SHA-256 and logs them in a local SQLite database to enforce password reuse prevention.
-- **Clean Desktop GUI**: Standard, simple, and self-contained Tkinter desktop window.
+This project is self-contained, uses only Python's standard library, and is designed to demonstrate key programming, database, and cryptographic principles during an academic viva.
 
 ---
 
-## File Structure
-- `main.py`: The entry point launcher that runs the Tkinter desktop GUI loop.
-- `gui.py`: Contains the Tkinter window layouts, frames, labels, text fields, progress bar, and button actions.
-- `analyzer.py`: The validation module that performs character set checks, repeated consecutive character checks, sequential runs, and common word matching.
-- `entropy.py`: Calculates Shannon entropy bits based on active character pools.
-- `suggestions.py`: Generates visual security suggestions to harden weak passwords.
-- `hashing.py`: Contains utility functions to hash inputs using SHA-256.
-- `database.py`: Interfaces with the SQLite database (`passwords.db`) to store hashes and prevent password reuse.
-- `common_passwords.txt`: The local database file containing common blacklisted passwords.
+## 📁 Project Structure
+- `main.py`: The primary orchestrator running the interactive command-line interface.
+- `analyzer.py`: Holds the structural analysis logic, verifying length, casing, digits, symbols, repeating patterns, and dictionary blacklisting.
+- `password_generator.py`: Utilizes high-security randomness to generate custom-length credentials.
+- `common_passwords.txt`: A local blacklist database containing 24 highly vulnerable passwords.
 
 ---
 
-## How to Run the Project
-Ensure you have Python installed. You do not need to install any external libraries because the application is built entirely using Python's standard library.
+## 🚀 How to Run the Project
+Ensure you have Python installed on your local machine. Because this project uses **standard library modules only**, there are no external dependencies to install.
 
-Simply open your terminal or command prompt inside this folder and run:
-```bash
-python main.py
-```
-This will open the desktop GUI window directly. No outputs will be printed in your command line.
+1. Open your terminal or command prompt inside this directory.
+2. Launch the tool using:
+   ```bash
+   python main.py
+   ```
+3. Use the interactive menu to analyze a password or generate a secure suggestion.
+
+---
+
+## 🛠️ Features
+- **Structural Analysis Engine**: Assesses password length, uppercase letters, lowercase letters, numbers, and special symbols.
+- **Dictionary Attack Safeguard**: Flags passwords immediately if they appear in a local list of common weak passwords.
+- **Insecure Pattern Detection**: Decrements the security score if consecutive repeating characters are found.
+- **Cryptographically Secure Generator**: Generates unpredictable credentials using high-entropy entropy pools.
+
+---
+
+## 🎓 Learning Outcomes & Cryptography Concepts
+
+This project demonstrates several core concepts in cybersecurity and applied cryptography:
+
+### 1. Information Entropy (Password Space Complexity)
+Entropy measures the unpredictability of a password in bits. The mathematical formula is:
+$$\text{Entropy (E)} = L \times \log_2(R)$$
+Where:
+*   $L$ is the length of the password.
+*   $R$ is the size of the active character pool (lowercase = 26, uppercase = 26, digits = 10, symbols = 32).
+By increasing the pool size and padding the length, the total search space grows exponentially, rendering brute-force attacks computationally infeasible.
+
+### 2. Dictionary Attacks & Blacklisting
+A dictionary attack is a technique where an attacker systematically tests thousands of pre-compiled common words, phrases, and previously leaked passwords. Our `common_passwords.txt` blacklist demonstrates a basic **dictionary attack safeguard**—instantly flagging common passwords even if they contain numbers or special characters.
+
+### 3. Hashing vs. Encryption
+*   **Encryption** is a two-way function. Data is encrypted using a key and can be decrypted back to plain text.
+*   **Hashing** is a one-way cryptographic function (like SHA-256). It converts data into a fixed-length signature that cannot be reversed.
+*   *Key Lesson*: Passwords should never be encrypted; they must always be hashed. When a user logs in, the system hashes the input and compares it to the saved hash.
+
+### 4. PRNG vs. CSPRNG (Secure Randomness)
+*   **PRNG (Pseudo-Random Number Generator)**: Standard libraries (like Python's `random`) use mathematical formulas that are fast but predictable if the starting "seed" is discovered. They are insecure for cryptography.
+*   **CSPRNG (Cryptographically Secure Pseudo-Random Number Generator)**: Our generator uses Python's `secrets` module, which draws entropy from system-level hardware interrupts. This makes the generated passwords mathematically unpredictable and secure against cryptographic attack.

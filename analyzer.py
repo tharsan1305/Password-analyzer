@@ -1,116 +1,127 @@
 # analyzer.py
+"""
+Password Strength Analyzer Logic Module
+Performs structural analysis of a password and returns security scores and recommendations.
+"""
 
 def check_length(password):
-    if len(password) >= 8:
-        return True
-    return False
+    # Returns True if password has at least 8 characters
+    return len(password) >= 8
 
-def check_upper(password):
-    for ch in password:
-        if ch.isupper():
+def check_uppercase(password):
+    # Returns True if password contains at least one uppercase letter
+    for char in password:
+        if char.isupper():
             return True
     return False
 
-def check_lower(password):
-    for ch in password:
-        if ch.islower():
+def check_lowercase(password):
+    # Returns True if password contains at least one lowercase letter
+    for char in password:
+        if char.islower():
             return True
     return False
 
 def check_number(password):
-    for ch in password:
-        if ch.isdigit():
+    # Returns True if password contains at least one digit
+    for char in password:
+        if char.isdigit():
             return True
     return False
 
 def check_special(password):
-    special_chars = "!@#$%^&*()_+-=[]{}|;:',.<>?/`~"
-    for ch in password:
-        if ch in special_chars:
+    # Returns True if password contains at least one special character
+    special_characters = "!@#$%^&*()_+-=[]{}|;:',.<>?/`~"
+    for char in password:
+        if char in special_characters:
             return True
     return False
 
 def check_repeated(password):
-    # Checks if there are 3 identical consecutive characters
+    # Returns True if the same character repeats 3 or more times consecutively
     for i in range(len(password) - 2):
         if password[i] == password[i+1] and password[i] == password[i+2]:
             return True
     return False
 
-def check_sequential(password):
-    # Checks for a sequence of 3 characters in alphabetical/numerical order
-    p = password.lower()
-    for i in range(len(p) - 2):
-        # Forward sequence (e.g., abc, 123)
-        if ord(p[i+1]) - ord(p[i]) == 1 and ord(p[i+2]) - ord(p[i+1]) == 1:
-            return True
-        # Backward sequence (e.g., cba, 321)
-        if ord(p[i]) - ord(p[i+1]) == 1 and ord(p[i+1]) - ord(p[i+2]) == 1:
-            return True
-    return False
-
 def check_common(password):
-    # Compares password against local blacklist database file
+    # Checks if the password exists in our common_passwords.txt blacklist
     try:
-        with open("common_passwords.txt", "r") as f:
-            for line in f:
+        with open("common_passwords.txt", "r") as file:
+            for line in file:
                 if line.strip().lower() == password.lower():
                     return True
-    except:
+    except FileNotFoundError:
+        # Fallback if file is missing
         pass
     return False
 
-def calculate_score(password):
+def analyze_password(password):
+    """
+    Evaluates password strength and compiles suggestions.
+    Returns a tuple of (score, strength_label, suggestions_list)
+    """
+    suggestions = []
+    
+    # Check if the password is empty
     if not password:
-        return 0
+        return 0, "WEAK", ["Please enter a password to analyze."]
         
-    score = 0
-    # Length check (20%)
-    if check_length(password):
-        score += 20
-        
-    # Uppercase check (20%)
-    if check_upper(password):
-        score += 20
-        
-    # Lowercase check (20%)
-    if check_lower(password):
-        score += 20
-        
-    # Number check (20%)
-    if check_number(password):
-        score += 20
-        
-    # Special character check (20%)
-    if check_special(password):
-        score += 20
-        
-    # Deductions for insecure patterns
-    if check_repeated(password):
-        score -= 20
-    if check_sequential(password):
-        score -= 20
-        
-    # Override score for common passwords
+    # Check for common passwords first (Dictionary attack safeguard)
     if check_common(password):
-        score = 10
+        return 0, "WEAK", ["CRITICAL: This is a very common password and easily guessable. Choose a unique phrase."]
+
+    score = 0
+    
+    # 1. Length Evaluation (Max 3 points)
+    length = len(password)
+    if length < 8:
+        suggestions.append("• Make the password longer (minimum 8 characters required, 12+ recommended).")
+    elif 8 <= length < 12:
+        score += 2
+        suggestions.append("• Increase the length to 12 or more characters for optimal protection.")
+    else:
+        score += 3  # Exceptional length (12+ chars)
         
-    # Boundary constraints
+    # 2. Uppercase Letters (1 point)
+    if check_uppercase(password):
+        score += 1
+    else:
+        suggestions.append("• Add at least one uppercase letter (A-Z).")
+        
+    # 3. Lowercase Letters (1 point)
+    if check_lowercase(password):
+        score += 1
+    else:
+        suggestions.append("• Add at least one lowercase letter (a-z).")
+        
+    # 4. Numbers (1 point)
+    if check_number(password):
+        score += 1
+    else:
+        suggestions.append("• Add at least one numerical digit (0-9).")
+        
+    # 5. Special Characters (1 point)
+    if check_special(password):
+        score += 1
+    else:
+        suggestions.append("• Add at least one special symbol (e.g., !, @, #, $, %).")
+        
+    # 6. Deductions for Insecure Patterns
+    if check_repeated(password):
+        score -= 1
+        suggestions.append("• Avoid repeating the same character 3 or more times consecutively.")
+        
+    # Boundary constraints for final score (Scale of 0 to 7)
     if score < 0:
         score = 0
-    if score > 100:
-        score = 100
         
-    return score
-
-def get_strength(score):
-    if score <= 20:
-        return "Very Weak"
-    elif score <= 40:
-        return "Weak"
-    elif score <= 60:
-        return "Medium"
-    elif score <= 80:
-        return "Strong"
+    # Determine the final strength label based on score
+    if score <= 3:
+        strength = "WEAK"
+    elif 4 <= score <= 5:
+        strength = "MEDIUM"
     else:
-        return "Very Strong"
+        strength = "STRONG"
+        
+    return score, strength, suggestions

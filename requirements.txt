@@ -1,2 +1,0 @@
-# Standard Python library only (re, hashlib, sqlite3, math, tkinter)
-# No third-party dependencies required!
