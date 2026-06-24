@@ -4,7 +4,7 @@
 
 # ShieldVal Web: SaaS Password Strength Analyzer
 
-![Uploading image.png…]()
+
 
 ### 🛡️ Cybersecurity College Project & Portfolio Showcase
 
